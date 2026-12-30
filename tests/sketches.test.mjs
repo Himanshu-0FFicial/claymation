@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SKETCHES } from '../site/draw/sketches.js';
 
+test('the cat has a closed silhouette with pointed ears, a raised tail and whiskers', () => {
+  const cats = SKETCHES.filter(({ name }) => name === 'a cat');
+  assert.equal(cats.length, 1, 'Draw one for me offers one cat');
+  const [body, ...whiskers] = cats[0].lines;
+  assert.deepEqual(body[0], body.at(-1));
+  assert.ok(body.filter(([, y]) => y < 15).length >= 2, 'two ears rise above the head');
+  assert.ok(body.some(([x, y]) => x > 85 && y < 40), 'the tail curls up');
+  assert.ok(body.filter(([, y]) => y >= 96).length >= 4, 'two paws reach the table');
+  assert.equal(whiskers.length, 2);
+  for (const line of whiskers) {
+    assert.ok(body.some(([x, y]) => x === line[0][0] && y === line[0][1]), 'a whisker starts at the head');
+    assert.ok(line.at(-1)[0] < line[0][0], 'the whisker reaches past the face');
+  }
+});
+
 test('the penguin has a closed body, two attached flippers and two feet on the table', () => {
   const penguin = SKETCHES.find(({ name }) => name === 'a penguin');
   assert.ok(penguin, 'Draw one for me offers a penguin');
